@@ -1,0 +1,161 @@
+Program KantongSaku
+kamus
+    namaMahasiswa, keterangan, buangInput : string
+    pilihan, jumlahTransaksi, bulanTercapai : integer
+    saldo, batasAnggaran, totalPemasukan, totalPengeluaran, nominal : real
+    targetBarang, nabungPerBulan, sisaTarget : real
+    berjalan, isOverBudget, sudahSetAnggaran : boolean
+
+algoritma
+    berjalan <- true
+    isOverBudget <- false
+    sudahSetAnggaran <- false
+    saldo <- 0
+    totalPemasukan <- 0
+    totalPengeluaran <- 0
+    jumlahTransaksi <- 0
+
+    output("====================================================")
+    output("   APLIKASI KANTONG")
+    output("====================================================")
+    output("Masukkan nama panggilan Anda (1 kata): ")
+    input(namaMahasiswa)
+
+    while berjalan == true do
+        output("Halo, ", namaMahasiswa, " | Saldo Saat Ini: Rp ", saldo)
+        if sudahSetAnggaran == true then
+            output("Batas Anggaran: Rp ", batasAnggaran, " | Terpakai: Rp ", totalPengeluaran)
+        else
+            output("Batas Anggaran: Belum diatur")
+        endif
+
+        output("1. Atur / Ubah Batas Anggaran Bulanan")
+        output("2. Catat Pemasukan")
+        output("3. Catat Pengeluaran")
+        output("4. Simulasi Target Tabungan")
+        output("5. Lihat Laporan & Status Keuangan")
+        output("0. Keluar")
+        output("Pilih menu (0-5): ")
+        input(pilihan)
+
+        if input pilihan tidak valid then
+            input(buangInput)
+            output("[ERROR] Input tidak valid! Harap masukkan angka 0 sampai 5.")
+            continue
+        endif
+
+        switch pilihan
+            case 1:
+                output("Masukkan batas anggaran pengeluaran bulanan (Rp): ")
+                input(nominal)
+                if nominal tidak valid or nominal <= 0 then
+                    if nominal tidak valid then
+                        input(buangInput)
+                    endif
+                    output("[ERROR] Batas anggaran harus berupa angka lebih dari 0!")
+                else
+                    batasAnggaran <- nominal
+                    sudahSetAnggaran <- true
+                    if totalPengeluaran > batasAnggaran then
+                        isOverBudget <- true
+                    else
+                        isOverBudget <- false
+                    endif
+                    output("[SUKSES] Batas anggaran diatur menjadi Rp ", batasAnggaran)
+                endif
+
+            case 2:
+                output("Sumber pemasukan (1 kata, misal: Ortu/Gaji/Beasiswa): ")
+                input(keterangan)
+                output("Masukkan nominal pemasukan (Rp): ")
+                input(nominal)
+                if nominal tidak valid or nominal <= 0 then
+                    if nominal tidak valid then
+                        input(buangInput)
+                    endif
+                    output("[ERROR] Nominal pemasukan harus berupa angka positif!")
+                else
+                    saldo <- saldo + nominal
+                    totalPemasukan <- totalPemasukan + nominal
+                    jumlahTransaksi <- jumlahTransaksi + 1
+                    output("[SUKSES] Pemasukan (", keterangan, ") sebesar Rp ", nominal, " berhasil dicatat.")
+                endif
+
+            case 3:
+                output("Keperluan pengeluaran (1 kata, misal: Makan/Kuota/Buku): ")
+                input(keterangan)
+                output("Masukkan nominal pengeluaran (Rp): ")
+                input(nominal)
+                if nominal tidak valid or nominal <= 0 then
+                    if nominal tidak valid then
+                        input(buangInput)
+                    endif
+                    output("[ERROR] Nominal pengeluaran harus berupa angka positif!")
+                else if nominal > saldo then
+                    output("[ERROR] Saldo tidak mencukupi! Saldo Anda hanya Rp ", saldo)
+                else
+                    saldo <- saldo - nominal
+                    totalPengeluaran <- totalPengeluaran + nominal
+                    jumlahTransaksi <- jumlahTransaksi + 1
+                    output("[SUKSES] Pengeluaran (", keterangan, ") sebesar Rp ", nominal, " berhasil dicatat.")
+                    if sudahSetAnggaran == true and totalPengeluaran > batasAnggaran then
+                        isOverBudget <- true
+                        output("[PERINGATAN] Pengeluaran Anda sudah melebihi batas anggaran sebesar Rp ", totalPengeluaran - batasAnggaran)
+                    endif
+                endif
+
+            case 4:
+                output("Masukkan harga barang/target tabungan (Rp): ")
+                input(targetBarang)
+                if targetBarang tidak valid or targetBarang <= 0 then
+                    if targetBarang tidak valid then
+                        input(buangInput)
+                    endif
+                    output("[ERROR] Target tabungan harus berupa angka lebih dari 0!")
+                    break
+                endif
+
+                output("Rencana menabung per bulan (Rp): ")
+                input(nabungPerBulan)
+                if nabungPerBulan tidak valid or nabungPerBulan <= 0 then
+                    if nabungPerBulan tidak valid then
+                        input(buangInput)
+                    endif
+                    output("[ERROR] Nominal tabungan per bulan harus lebih dari 0!")
+                    break
+                endif
+
+                sisaTarget <- targetBarang
+                bulanTercapai <- 0
+                while sisaTarget > 0 do
+                    sisaTarget <- sisaTarget - nabungPerBulan
+                    bulanTercapai <- bulanTercapai + 1
+                endwhile
+
+                output("[HASIL SIMULASI] Untuk mengumpulkan Rp ", targetBarang, " dengan tabungan Rp ", nabungPerBulan, "/bulan,")
+                output("Anda membutuhkan waktu sekitar ", bulanTercapai, " bulan.")
+
+            case 5:
+                output("LAPORAN KEUANGAN MAHASISWA")
+                output("Nama Mahasiswa    : ", namaMahasiswa)
+                output("Total Transaksi   : ", jumlahTransaksi, " kali")
+                output("Total Pemasukan   : Rp ", totalPemasukan)
+                output("Total Pengeluaran : Rp ", totalPengeluaran)
+                output("Sisa Saldo        : Rp ", saldo)
+                if not sudahSetAnggaran then
+                    output("Status Anggaran   : Batas anggaran belum diatur.")
+                else if isOverBudget == true then
+                    output("Status Anggaran   : BOROS (Melebihi batas anggaran!)")
+                else
+                    output("Status Anggaran   : AMAN (Sisa kuota anggaran: Rp ", batasAnggaran - totalPengeluaran, ")")
+                endif
+
+            case 0:
+                output("Terima kasih telah menggunakan aplikasi ini. Sampai jumpa!")
+                berjalan <- false
+
+            default:
+                output("[ERROR] Pilihan menu tidak tersedia. Silakan pilih 0-5.")
+        endswitch
+    endwhile
+endprogram
